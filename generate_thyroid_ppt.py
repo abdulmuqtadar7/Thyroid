@@ -1,7 +1,14 @@
 """
 generate_thyroid_ppt.py
-Generates a professional 28-slide PowerPoint presentation on
+Generates a professional 30-slide PowerPoint presentation on
 Thyroid Gland & Thyroid Carcinoma for surgical residents.
+
+Slide breakdown:
+  Slide 1   — Title
+  Slide 2   — Outline
+  Slides 3–28 — Content (anatomy, physiology, carcinoma, surgery, follow-up)
+  Slide 29  — References
+  Slide 30  — Bonus: Thyroid Scintigraphy image slide
 
 Dependencies: python-pptx, requests, Pillow
 """
@@ -1048,7 +1055,7 @@ def build_slides():
         r2.font.size  = Pt(13)
         r2.font.color.rgb = WHITE
 
-    slide_number(slide, 29)
+    slide_number(slide, 29)   # references = slide 29 of 30
 
     # ── Scan image slide (bonus visual) ──────────────────────────────────
     slide_scan = prs.slides.add_slide(BLANK)

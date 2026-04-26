@@ -56,16 +56,17 @@ def preprocess(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     for col in categorical_cols:
         df[col] = df[col].fillna(df[col].mode()[0])
 
-    # Encode categorical features (except target)
+    # Encode categorical features (except target) – one encoder per column
     target_col = "target"
-    le = LabelEncoder()
+    le_target = LabelEncoder()
     for col in categorical_cols:
         if col != target_col:
-            df[col] = le.fit_transform(df[col].astype(str))
+            le_col = LabelEncoder()
+            df[col] = le_col.fit_transform(df[col].astype(str))
 
     # Separate features and target
     X = df.drop(columns=[target_col])
-    y = le.fit_transform(df[target_col].astype(str))
+    y = le_target.fit_transform(df[target_col].astype(str))
 
     return X, pd.Series(y, name=target_col)
 
@@ -74,12 +75,13 @@ def preprocess(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
 # Model training & evaluation
 # ---------------------------------------------------------------------------
 
-def train_and_evaluate(X_train, X_test, y_train, y_test) -> dict:
+def train_and_evaluate(
+    X_train: pd.DataFrame,
+    X_test: pd.DataFrame,
+    y_train: pd.Series,
+    y_test: pd.Series,
+) -> dict:
     """Train multiple classifiers and return their evaluation results."""
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
-
     models = {
         "Logistic Regression": LogisticRegression(max_iter=1000),
         "Decision Tree": DecisionTreeClassifier(random_state=42),
@@ -88,10 +90,11 @@ def train_and_evaluate(X_train, X_test, y_train, y_test) -> dict:
 
     results = {}
     for name, model in models.items():
-        # Logistic Regression benefits from scaling; tree models do not
+        # Logistic Regression benefits from feature scaling; tree models do not
         if name == "Logistic Regression":
-            model.fit(X_train_scaled, y_train)
-            y_pred = model.predict(X_test_scaled)
+            scaler = StandardScaler()
+            model.fit(scaler.fit_transform(X_train), y_train)
+            y_pred = model.predict(scaler.transform(X_test))
         else:
             model.fit(X_train, y_train)
             y_pred = model.predict(X_test)

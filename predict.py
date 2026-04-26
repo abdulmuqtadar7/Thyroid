@@ -41,7 +41,6 @@ def load_and_train():
     df[numeric_cols] = df[numeric_cols].fillna(df[numeric_cols].median())
 
     categorical_cols = df.select_dtypes(include=["object"]).columns.tolist()
-    le_map = {}
     for col in categorical_cols:
         df[col] = df[col].fillna(df[col].mode()[0])
 
@@ -51,17 +50,19 @@ def load_and_train():
         if col != target_col:
             le = LabelEncoder()
             df[col] = le.fit_transform(df[col].astype(str))
-            le_map[col] = le
 
     y = le_target.fit_transform(df[target_col].astype(str))
     X = df.drop(columns=[target_col])
+
+    # Compute medians from the final (encoded) numeric columns
+    feature_medians = X.select_dtypes(include=[np.number]).median()
 
     X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
     model = RandomForestClassifier(n_estimators=100, random_state=42)
     model.fit(X_train, y_train)
 
-    return model, list(X.columns), le_target, le_map, df[numeric_cols.tolist()].median()
+    return model, list(X.columns), le_target, feature_medians
 
 
 def get_user_input(feature_names: list, medians: pd.Series) -> pd.DataFrame:
@@ -81,7 +82,7 @@ def get_user_input(feature_names: list, medians: pd.Series) -> pd.DataFrame:
 def main():
     print("=== Thyroid Disease Prediction ===\n")
     try:
-        model, feature_names, le_target, _, medians = load_and_train()
+        model, feature_names, le_target, medians = load_and_train()
     except FileNotFoundError as exc:
         print(exc)
         return

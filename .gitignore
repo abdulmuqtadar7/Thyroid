@@ -1,0 +1,27 @@
+# Ignore dataset files (may be large / contain sensitive data)
+data/*.csv
+data/*.xlsx
+data/*.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# Generated plots
+*.png
+
+# OS files
+.DS_Store
+Thumbs.db
